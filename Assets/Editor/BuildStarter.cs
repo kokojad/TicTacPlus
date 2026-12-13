@@ -13,12 +13,13 @@ namespace TopologyStarterEditor
     public static class BuildStarter
     {
         public const string ScenePath = "Assets/Scenes/TopologyStarter.unity";
+        public const string TacticsScenePath = "Assets/Scenes/Tactics.unity";
         private const string Visuals = "Assets/Visuals/";
-        private static readonly Color Ink = ColorOf("#E8F2F8");
-        private static readonly Color Muted = ColorOf("#9BB2C0");
-        private static readonly Color Panel = ColorOf("#111E2A");
-        private static readonly Color Control = ColorOf("#1D3040");
-        private static readonly Color Accent = ColorOf("#71EFCA");
+        private static readonly Color Ink = ColorOf("#F6E8CD");
+        private static readonly Color Muted = ColorOf("#C6B493");
+        private static readonly Color Panel = ColorOf("#26231D");
+        private static readonly Color Control = ColorOf("#41392C");
+        private static readonly Color Accent = ColorOf("#E7B86B");
         private const string TriangleColor = "#C9A6FF";
 
         private static Font font;
@@ -69,7 +70,11 @@ namespace TopologyStarterEditor
             CreateInterface(canvasObject, board, view.GetComponent<BoardCamera>());
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(TacticsScenePath, true),
+                new EditorBuildSettingsScene(ScenePath, true)
+            };
             AssetDatabase.SaveAssets();
             Debug.Log("Topology starter scene saved.");
         }
@@ -304,10 +309,22 @@ namespace TopologyStarterEditor
             Assign(fields, "cameraHint", cameraHint);
             Assign(fields, "resultPopup", CreateResultPopup(canvas.transform));
             CreateAchievements(canvas.transform, side);
+            CreateTacticsButton(canvas.transform, fields);
 
             Assign(fields, "board", board);
             Assign(fields, "boardCamera", camera);
             fields.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static void CreateTacticsButton(Transform canvas, SerializedObject fields)
+        {
+            var tab = Rect(canvas, "Strategy entry");
+            tab.anchorMin = tab.anchorMax = Vector2.one;
+            tab.pivot = Vector2.one;
+            tab.anchoredPosition = new Vector2(-24, -23);
+            tab.sizeDelta = new Vector2(198, 50);
+            Button button = MakeButton(tab, "Open tactics", "Тактика", 0, 50, 0, 1, Accent, Panel, out _, true);
+            Assign(fields, "tacticsButton", button);
         }
 
         internal static void CreateParticipantSelector(Transform settings, SerializedObject fields)

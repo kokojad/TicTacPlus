@@ -1,5 +1,7 @@
 using System;
+using TicTacPlus.Tactics;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace TopologyStarter
@@ -31,7 +33,7 @@ namespace TopologyStarter
         [SerializeField] private GameObject settingsPanel, matchPanel, widthRow, heightRow, lifetimeRow;
         [SerializeField] private RectTransform difficultyRow, rulesOptions, boardOptions;
         [SerializeField] private Button shapeButton, modeButton, participantButton, difficultyButton, rulesButton;
-        [SerializeField] private Button startButton, resetButton, settingsButton;
+        [SerializeField] private Button startButton, resetButton, settingsButton, tacticsButton;
         [SerializeField] private Button widthMinus, widthPlus, heightMinus, heightPlus, lineMinus, linePlus, lifetimeMinus, lifetimePlus;
 
         public BoardShape Shape { get; private set; } = BoardShape.Cylinder;
@@ -106,6 +108,7 @@ namespace TopologyStarter
             resetButton.onClick.AddListener(() => BeginMatch(ResetRequested));
             resultPopup.RestartRequested += () => BeginMatch(ResetRequested);
             settingsButton.onClick.AddListener(ReturnToSettings);
+            tacticsButton.onClick.AddListener(() => SceneManager.LoadScene(TacticsGame.SceneName));
         }
 
         private void Start() => RefreshPreview();
@@ -159,6 +162,7 @@ namespace TopologyStarter
             IsMatchActive = true;
             settingsPanel.SetActive(false);
             matchPanel.SetActive(true);
+            tacticsButton.gameObject.SetActive(false);
             UpdatePlayerCards();
             string size = Shape switch
             {
@@ -194,6 +198,7 @@ namespace TopologyStarter
             IsMatchActive = false;
             matchPanel.SetActive(false);
             settingsPanel.SetActive(true);
+            tacticsButton.gameObject.SetActive(true);
             MatchExited?.Invoke();
             RefreshPreview();
         }
